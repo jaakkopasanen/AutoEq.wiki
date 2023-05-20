@@ -1,0 +1,59 @@
+# How Does AutoEq Work?
+AutoEq is a tool for creating equalizer settings which give a neutral sound for headphones and does this based on headphone frequency response measurements and established target curves. The idea is simple in principle: find equalizer frequency response which together with the headphones' natural frequency response matches the target curve. The thing is more complicated in practice. This article explains how AutoEq really does everything.
+
+## Aiming For Target
+Target (or sometimes called compensation) is a frequency response which represents the desired or optimal for headphones. This could be a neutral target such as the ones produced at Harman by Sean Olive et al. or a "flavored" target which you prefer over neutral. AutoEq calculates an error curve by subtracting target curve from the raw measured frequency response.
+
+$$
+error = raw - target
+$$
+
+The inverse of the error curve then works as the basis for equalizer frequency response target
+
+$$
+equalizer = -error
+$$
+
+And so when the equalizer frequency response is added to the headphone's frequency response, we get the target
+
+$$
+raw + equalizer = raw - (raw - target) = raw - raw + target = target
+$$
+
+Equalizer target curve cannot, however, be constructed this easily as there are limitations to what equalizers can and should do. AutoEq is largely about dealing with these limitations.
+
+![aim_for_target](https://github.com/jaakkopasanen/AutoEq/assets/8393524/45c6aff2-fade-45cb-991b-67fccdd1c390)
+
+### Customizing Target
+The established target curves are a very good starting point for equalizing headphones. Individual listeners' preferences differ, however, especially in the bass. In addition to bass, the upper treble is something that listeners should adjust for themselves because the measurements aren't accurate at highest frequencies. The bass and treble level adjustments are done in AutoEq by adding a low- and high-shelf IIR (parametric) filters to the target curve. Center frequency, quality and gain can be adjusted for both. Fortunately only the overall level matters beyond 10 kHz making shelf filter perfectly adequate for adjusting the upper treble.
+
+AutoEq also gives the user to control the general tilt of the frequency response, allowing users to dial in darker or brighter sound. Even more control over the preference target can be had by creating sound signatures which allow customizing the target with an arbitrary curve.
+
+Experimenting with all target customization options is highly encouraged!
+
+## Absolute Levels
+Equalization is all about changing the balance of different frequencies and therefore what matters is not an absolute level of each frequency but how their levels compare to each other. To balance the frequency response, one is looking to amplify certain frequencies and reduce others. Similar effect could be created by amplifying or reducing all frequencies as long as the ratios stay the same but for us humans it's more intuitive to read and understand the curves when they fluctuate around 0.
+
+Because the error, which is the basis for equalizer target curve, is the difference between the measured response and the target, it matters what are the absolute levels of the target and the measurement. Frequency responses are typically normalized at some frequency. 1 kHz is a common choise and that's what AutoEq does too. This means that both measurements and target curves are moved up or down so that the value at 1 kHz is 0 decibels. This is adequate for curves that live independet of others because the absolute levels don't matter all that much. When an equalizer target response should be created, absolute levels matter more. When equalizing, AutoEq normalizes the error curve in such a way that the average level [between 100 and 10000 Hz](https://github.com/jaakkopasanen/AutoEq/blob/7cc96a5488bf8a74183db99d51d43e57135aa10d/autoeq/frequency_response.py#L685) is 0 dB. The target curve is then shifted accordingly to keep the error curve true. This ensures the equalizer target will have a balance of boosts and reductions.
+
+![absolute_levels](https://github.com/jaakkopasanen/AutoEq/assets/8393524/ad2af386-3889-4906-8148-2d382c1c237e)
+
+## Smoothing
+The measured frequency response won't be exactly the same as when an individual listener is wearing the headphones. Each person has unique anatomy and this affects the frequency response of the ear-headphone system, especially in the high frequencies where the wave lengths are short enough to be majorly impacted by the anatomical differences. Another factor making the measurements less accurate is the variance between different units of the same headphone model. Unless the headphone the listener is wearing is the unit that was measured (almost never the case with AutoEq) the frequency response will be different. Even more factors reduce the measurement accuracy, such as how good seal is there between the headphone and the head of the listener, placement of the heapdhone on the listener's head, etc...
+
+Since the measurements aren't perfectly accurate, it doesn't make sense to try to equalize the headphone's frequence response perfectly precisely. AutoEq applies smoothing to the frequency response and the error curve in order to avoid fixing unreliably measured problems. Smoothing is heavier in the upper frequencies since the measurements are less accurate in that range.
+
+![smoothing](https://github.com/jaakkopasanen/AutoEq/assets/8393524/97277236-9f3c-41c3-b2ba-88fdb4761df2)
+
+## Maximum Gain
+When a digital equalizer boosts some frequencies, there is a risk that the samples in the audio signal would go beyond the minimum and maximum levels of -1.0 and 1.0. When this happens, the device or operating system typically clips the signal between the minimum and maximum values leaving a distorted signal that can sound quite unpleasant. This is avoided with equalizers by applying a negative gain to the signal before any equalizing happens. The downside of this is that he volume is reduced and without a sufficient headphone amplifier, the listener can be left hoping for more volume. AutoEq mitigates this issue by allowing the user to limit the maximum gain in the equalizer. The caveat is of course that some frequencies won't be boosted as much as they ideally would but typically getting enough volume is a higher priority for the listening experience.
+
+![max_gain](https://github.com/jaakkopasanen/AutoEq/assets/8393524/556ff58e-5342-437a-adaa-f49d990be2a4)
+
+## Avoiding Spikes
+Just like in real world, avoiding spikes is a good idea with headphone frequency responses. This applies to heaphone's own frequency response and the equalizer frequency response. AutoEq tries not to create narrow tall spikes in the equalizer frequency response because these can be heard as ringing. The spikes in the headphone frequency responses are fixed without too much reservation because in the equalizer these are notches and notches typically don't cause ringing.
+
+The way AutoEq does this is it first traverses the naive equalizer target curve left to right while limiting the steepness of the slope, then does the same right to left and finally combines the two by taking the smaller of the two values at each frequency. A small smoothing is applied at the end to round of the hard kinks left by combining the two limited curves.
+
+![avoiding_spikes](https://github.com/jaakkopasanen/AutoEq/assets/8393524/2312cf80-440a-40f9-a1f6-553caf59f088)
+
