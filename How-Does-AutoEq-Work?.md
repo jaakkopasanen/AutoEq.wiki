@@ -1,4 +1,3 @@
-# How Does AutoEq Work?
 AutoEq is a tool for creating equalizer settings which give a neutral sound for headphones and does this based on headphone frequency response measurements and established target curves. The idea is simple in principle: find equalizer frequency response which together with the headphones' natural frequency response matches the target curve. The thing is more complicated in practice. This article explains how AutoEq really does everything.
 
 ## Aiming For Target
