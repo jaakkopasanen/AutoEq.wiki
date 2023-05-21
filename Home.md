@@ -5,6 +5,9 @@ AutoEq works based on headphone measurements but the measurements come from othe
 
 It might still be possible for you to use AutoEq with your headphones if you manage to find a frequency resonse graph for them. You can use [WebPlotDigitizer](https://apps.automeris.io/wpd/) to digitize the image to a CSV file which you can then import to AutoEq. See [the guide](https://medium.com/@jaakkopasanen/make-your-headphones-sound-supreme-1cbd567832a9) for more detailed instructions.
 
+## Which mode / switch / preset was used for my headphone?
+Some headphones can be "tuned" by the user either by a physical switch, slider or filter or by selecting a different profile the headphone's companion mobile app. Often the mode is mentioned in parenthesis in the headphone name but not always. If it's not clear which one was used, it's not mentioned in the headphone name in the source site and you should go look for an answer in the site itself. Checking all headphone measurements manually is unfortunately not possible for this project.
+
 ## Can I use AutoEq to simulate a different headphone?
 Yes, absolutely! This is easiest in the web app:
 
@@ -21,5 +24,5 @@ Once upon a time the only way to use AutoEq was with it's command line interface
 
 Nowadays things are simpler with the web app. The (mostly) same parameters are automatically selected in the web app as what are used for the pre-computed results in the Github repository. Previously pre-computed results included less bass boost than what Harman targets ask for but this was also changed recently. The main difference with parameters is that pre-computed results use 6 dB for the max gain while the web app has 12 dB.
 
-## Which mode / switch / preset was used for my headphone?
-Some headphones can be "tuned" by the user either by a physical switch, slider or filter or by selecting a different profile the headphone's companion mobile app. Often the mode is mentioned in parenthesis in the headphone name but not always. If it's not clear which one was used, it's not mentioned in the headphone name in the source site and you should go look for an answer in the site itself. Checking all headphone measurements manually is unfortunately not possible for this project.
+## Why are the profiles different than in oratory1990's PDFs?
+AutoEq uses measurements done by oratory1990 but not the equalizer profiles. The equalizer profiles in AutoEq are created automatically by the AutoEq algorithms while oratory1990 tunes the profiles by ear.
