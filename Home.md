@@ -1,4 +1,4 @@
-Welcome to the AutoEq wiki! Here you'll find answers to questions like [How does AutoEq work?](https://github.com/jaakkopasanen/AutoEq/wiki/How-Does-AutoEq-Work%3F) and the ones below.
+Welcome to the AutoEq wiki! Here you'll find answers to questions like [how does AutoEq work](https://github.com/jaakkopasanen/AutoEq/wiki/How-Does-AutoEq-Work%3F), [which equalizer should I use](https://github.com/jaakkopasanen/AutoEq/wiki/Choosing-an-Equalizer-App) and the ones below.
 
 ## My headphones are not in AutoEq, can you add them?
 AutoEq works based on headphone measurements but the measurements come from other people. So if none of the supported sources include measurements for the headphone model, it can't be added to AutoEq. Sometimes a headphone has been measured already but hasn't been added to AutoEq yet. In this case open a new [issue](https://github.com/jaakkopasanen/AutoEq/issues) and provide a link to the measurement in the source site (Crinacle, oratory1990, Rtings, ...).
