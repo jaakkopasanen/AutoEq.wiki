@@ -56,3 +56,20 @@ The way AutoEq does this is it first traverses the naive equalizer target curve 
 
 ![avoiding_spikes](https://github.com/jaakkopasanen/AutoEq/assets/8393524/2312cf80-440a-40f9-a1f6-553caf59f088)
 
+This gives us the target curve for equalizers. The actual equalizer presets try to implement this. For convolution equalizers this is easy since the finite impulse response (FIR) filters can implement arbitrary frequency responses. Parametric and graphic equalizers require more design.
+
+## Parametric Eq Optimization
+Parametric equalizers offer a lot of flexibility but can be tricky to work with since the different filters can interfere with each other. There's also no single solution to implementing certain frequency response with parametric equalizers but instead the same end result can be achieved with any number of filter combinations. Since AutoEq does everything automatically, there also needs to be a way to find the filter parameters automatically. This is where the parametric eq optimizer comes in.
+
+The optimizer works by iteratively minimizing an objective function (sometimes called loss function). In AutoEq's case, the objective function is a difference between the equalizer target and the frequency response the current iteration of filter parameters implement. The optimizer then tunes the filter parameters to move the frequency response closer to the equalizer target. Many optimization algorithms were tested for AutoEq and most of them fail miserably in the task. Originally AutoEq had a custom Tensorflow implementation for the optimization but due to Python dependency issues (Tensorflow is very picky about Python version and other things) and the long time it took to find the optimal filter parameters, a new optimization algorithm was explored. The current one is [fmin_slsqp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.fmin_slsqp.html) from Scipy library with a custom objective function.
+
+Simply calculating the equalizer frequency response from the filter parameters and calculating mean squared error (MSE) with the target response leaves room for unwanted behavior. The optimizer is a very clever creature when it comes to minimizing the function, but very stupid at the same time. Only minimizing for MSE can lead to the optimizer producing high quality high gain filters which cause ringing, even when the equalizer target has been regularized by limiting the maximum slope steepness. AutoEq uses an additional penalty in the objective function for the high Q high gain filters. The penalty is based on the maximum slope steepness of the individual filters and is in practice calculated with linear regression instead of true differential for faster computations.
+
+Finally the parametric eq optimizer will treat the > 10 kHz range as a single average value. This matches with human perception and encourages the optimizer to use the filters in the frequency range where they matter the most. The > 10 kHz range often contains a lot of variability and without any guidance the optimizer would put majority of the filters in this range.
+
+The optimizer can be configured flexibly to accommodate for different equalizer app. Different apps have different minimum and maximum values for frequencies, qualities and gains and the optimizer needs keep these parameters in the ranges allowed by the eq app.
+
+![parametric_eq_optimizer](https://i.imgur.com/3breF6l.gif)
+
+### Graphic Equalizers
+Graphic equalizers can be though of as a special case of parametric equalizer with fixed filter frequencies and qualities. The filters themselves are similar infinite impulse response (IIR) filters as parametric equalizers use. AutoEq can optimize the filter gains for graphic equalizer with the same parametric eq optimizer. The optimizer allows to fix any parameter of any filter in advance so this is done for center frequency and quality of all filters when optimizing graphic equalizer.
