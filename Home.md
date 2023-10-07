@@ -24,5 +24,7 @@ Once upon a time the only way to use AutoEq was with it's command line interface
 
 Nowadays things are simpler with the web app. The (mostly) same parameters are automatically selected in the web app as what are used for the pre-computed results in the Github repository. Previously pre-computed results included less bass boost than what Harman targets ask for but this was also changed recently. The main difference with parameters is that pre-computed results use 6 dB for the max gain while the web app has 12 dB.
 
+The current up to date parameters for the results hosted in Github can be deciphered from the Update Results section of [db.ipynb](https://github.com/jaakkopasanen/AutoEq/blob/master/db.ipynb).
+
 ## Why are the profiles different than in oratory1990's PDFs?
 AutoEq uses measurements done by oratory1990 but not the equalizer profiles. The equalizer profiles in AutoEq are created automatically by the AutoEq algorithms while oratory1990 tunes the profiles by ear.
