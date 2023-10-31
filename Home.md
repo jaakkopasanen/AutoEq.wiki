@@ -12,7 +12,7 @@ Some headphones can be "tuned" by the user either by a physical switch, slider o
 Yes, absolutely! This is easiest in the web app:
 
 1. Select the headphone you wish to simulate
-2. Click 🎧 button in the sound signature box. This copies the current error curve as sound signature, which is added to target curve.
+2. Click 🎧 button in the sound signature box (click "show advanced"). This copies the current error curve as sound signature, which is added to target curve.
 3. Select the headphone you're going to use
 
 That's it. It's really that easy. Perhaps the headphone you're simulating doesn't have enough bass but this part you wouldn't like to simulate, in this case lower the bass boost after step 2 and dial in the desired bass boost after step 3.
